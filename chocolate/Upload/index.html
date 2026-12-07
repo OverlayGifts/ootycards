@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CHOCO-AI | Manage Products</title>
+<style>
+:root{--gold:#e5c158;--gold2:#f9e7a2;--text:#f5efe6;--muted:#a9a0ad;--line:rgba(229,193,88,.28);--danger:#e63946;--ok:#4cc38a}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% 0,#21102f 0,#08050d 52%);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
+.wrap{width:min(960px,94vw);margin:28px auto;padding:24px;border:1px solid var(--line);border-radius:28px;background:rgba(16,11,23,.88);box-shadow:0 20px 70px #000}
+h1{font-size:20px;margin:0 0 4px;letter-spacing:1px}.sub{color:var(--muted);font-size:12px;margin-bottom:20px}
+.row{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}
+label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin:0 0 7px;letter-spacing:.5px}
+input,select{width:100%;height:44px;border:1px solid rgba(255,255,255,.13);border-radius:10px;background:#07040b;color:#fff;padding:0 13px;outline:none;font-size:14px}
+input:focus,select:focus{border-color:var(--gold)}
+.btn{border:0;border-radius:999px;height:44px;padding:0 22px;font-weight:800;letter-spacing:1px;cursor:pointer;transition:opacity .2s;font-size:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.gold{background:linear-gradient(135deg,#f0cf63,#b78f1d);color:#160e02}
+.dark{background:#160f1d;border:1px solid var(--line);color:var(--gold2)}
+.red{background:var(--danger);color:#fff}
+.tabs{display:flex;gap:8px;margin:20px 0 12px}
+.tab{flex:1;height:40px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font-weight:700;letter-spacing:1px;font-size:12px;cursor:pointer}
+.tab.active{background:rgba(229,193,88,.14);color:var(--gold2);border-color:var(--gold)}
+.bar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.bar .left{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.count{font-size:12px;color:var(--muted)}
+.status{min-height:18px;margin:10px 0;font-size:13px;color:var(--gold2)}.status.err{color:#ff8a93}
+.list{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.item{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;background:rgba(255,255,255,.03);transition:border-color .2s,transform .15s}
+.item:active{transform:scale(.98)}
+.item img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:#0c0713}
+.item .nm{padding:9px 10px 11px;font-size:12px;line-height:1.35;word-break:break-word}
+.item .chk{position:absolute;top:8px;left:8px;width:24px;height:24px;border-radius:50%;border:2px solid var(--gold2);background:rgba(0,0,0,.6);display:grid;place-items:center;font-size:14px;color:transparent}
+.item.sel{border-color:var(--danger);box-shadow:0 0 0 1px var(--danger)}
+.item.sel .chk{background:var(--danger);border-color:var(--danger);color:#fff}
+body.restore .item.sel{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok)}
+body.restore .item.sel .chk{background:var(--ok);border-color:var(--ok)}
+.empty{grid-column:1/-1;text-align:center;padding:50px 10px;color:var(--muted);font-size:14px}
+.note{margin-top:18px;padding:13px 15px;border:1px solid var(--line);border-radius:12px;font-size:12px;line-height:1.7;color:#c9c1cb;background:rgba(255,255,255,.025)}
+.panel{display:none;margin:0 0 14px;padding:16px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03)}
+.panel.open{display:block}
+.uprow{display:flex;align-items:center;gap:12px;margin:12px 0}
+.thumbs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
+.th{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.8);color:#fff;cursor:pointer;line-height:1}
+#upGo{width:100%}
+.arsec{margin-top:22px;padding-top:20px;border-top:1px solid rgba(229,193,88,.16)}
+.arhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;font-size:12px;letter-spacing:1px;color:var(--gold2)}
+.arhead span{font-size:11px;color:var(--muted);letter-spacing:0}
+.vdrop{border:1px dashed var(--line);border-radius:14px;min-height:120px;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;background:rgba(255,255,255,.015);overflow:hidden}
+.vdrop strong{display:block;color:var(--gold2);font-size:12px;margin-bottom:4px}.vdrop span{font-size:11px;color:var(--muted)}
+.vdrop video{width:100%;max-height:240px;object-fit:contain}
+.chkrow{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;font-size:12px;line-height:1.5;color:#c9c1cb;font-weight:400;letter-spacing:0}
+.chkrow input{width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:#e5c158}
+@media(max-width:720px){.row{grid-template-columns:1fr}.list{grid-template-columns:repeat(2,1fr)}.wrap{margin:10px auto;padding:18px}.bar .btn{flex:1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Manage Products</h1>
+  <div class="sub">CHOCO-AI &bull; Remove out-of-stock or non-selling products</div>
+
+  <div class="row">
+    <div><label for="pin">MANAGER PIN</label><input id="pin" type="password" placeholder="Enter your PIN" autocomplete="off"></div>
+    <div><label for="category">CATEGORY</label>
+      <select id="category">
+        <option value="">Select category</option>
+        <option>Chocolate Gift &amp; Souvenir Collection</option>
+        <option>Classic Homemade Chocolates</option>
+        <option>Flavoured &amp; Gourmet Chocolates</option>
+        <option>Nuts &amp; Dry Fruit Chocolates</option>
+        <option>Premium &amp; Luxury Chocolates</option>
+      </select></div>
+    <button class="btn gold" id="load" type="button">LOAD PRODUCTS</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" id="tabLive" type="button">LIVE PRODUCTS</button>
+    <button class="tab" id="tabRemoved" type="button">REMOVED (RESTORE)</button>
+  </div>
+
+  <div class="bar">
+    <div class="left">
+      <button class="btn gold" id="upToggle" type="button">+ UPLOAD PRODUCT</button>
+      <button class="btn dark" id="selAll" type="button">SELECT ALL</button>
+      <button class="btn dark" id="selNone" type="button">CLEAR</button>
+      <span class="count" id="count"></span>
+    </div>
+    <button class="btn red" id="act" type="button" disabled>REMOVE SELECTED</button>
+  </div>
+
+  <div class="panel" id="upPanel">
+    <label for="upName">PRODUCT NAME</label>
+    <input id="upName" placeholder="E.g., Dark Truffle Box" autocomplete="off">
+    <div class="uprow"><button class="btn dark" id="upPick" type="button">&#128247; CHOOSE IMAGES</button><span class="count" id="upCount">No images chosen</span></div>
+    <input id="upFiles" type="file" accept="image/*" multiple hidden>
+    <div class="thumbs" id="upThumbs"></div>
+    <button class="btn gold" id="upGo" type="button">UPLOAD TO SELECTED CATEGORY</button>
+  </div>
+
+  <div class="status" id="status"></div>
+  <div class="list" id="list"><div class="empty">Enter your PIN, choose a category and tap Load Products.</div></div>
+
+  <div class="arsec">
+    <div class="arhead"><b>AR EXPERIENCE VIDEO</b><span>Customers see the newest video when they scan your card</span></div>
+    <div class="vdrop" id="vDrop">
+      <div id="vHint"><strong>&#127916; TAP TO CHOOSE AR VIDEO</strong><span>MP4 / WebM / MOV</span></div>
+      <video id="vPrev" controls playsinline muted style="display:none"></video>
+    </div>
+    <input id="vFile" type="file" accept="video/mp4,video/webm,video/quicktime" hidden>
+    <div class="count" id="vName" style="margin-top:8px;text-align:center">No video chosen</div>
+    <label class="chkrow"><input type="checkbox" id="vCompress" checked> Compress for low internet (smaller file, <b>keeps the sound</b>, takes as long as the video plays)</label>
+    <div class="bar" style="margin:10px 0 0">
+      <button class="btn dark" id="vClear" type="button">CLEAR VIDEO</button>
+      <button class="btn gold" id="vGo" type="button">UPLOAD AR VIDEO</button>
+    </div>
+    <div class="status" id="vStatus"></div>
+  </div>
+
+  <div class="note">
+    <b>How it works:</b> a removed product is moved to a "_Removed Products" folder in Google Drive, so it disappears from the customer catalog straight away.
+    Nothing is permanently deleted. Open the <b>Removed</b> tab and tap <b>Restore Selected</b> when the product is back in stock.
+  </div>
+</div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbx-ZA54RyQR0jnYV4-ivsee1fYvCIdZkkqxAtKPQnwuCssDs4XarpTtlCFAulsFU_oKhw/exec";
+
+const $ = s => document.querySelector(s);
+const listEl = $("#list"), statusEl = $("#status"), actBtn = $("#act"), loadBtn = $("#load");
+let view = "live", items = [], selected = new Set(), busy = false;
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cleanName = n => { const b = n.replace(/\.[^/.]+$/, "").replace(/[-_]+/g, " ").trim(); return b.replace(/\s*\d{9,}\s*$/, "").trim() || b; };
+
+function setStatus(msg, isErr) { statusEl.textContent = msg || ""; statusEl.className = "status" + (isErr ? " err" : ""); }
+
+async function call(action, extra) {
+  const res = await fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ action, pin: $("#pin").value, category: $("#category").value, ...extra })
+  });
+  const data = await res.json();
+  if (!data.success) throw new Error(data.error || "Request failed");
+  return data;
+}
+
+function render() {
+  document.body.classList.toggle("restore", view === "removed");
+  actBtn.className = "btn " + (view === "live" ? "red" : "gold");
+  actBtn.textContent = (view === "live" ? "REMOVE SELECTED" : "RESTORE SELECTED") + (selected.size ? ` (${selected.size})` : "");
+  actBtn.disabled = busy || selected.size === 0;
+  $("#count").textContent = items.length ? `${items.length} product${items.length === 1 ? "" : "s"}` : "";
+  if (!items.length) {
+    listEl.innerHTML = `<div class="empty">${view === "live" ? "No live products in this category." : "Nothing has been removed from this category."}</div>`;
+    return;
+  }
+  listEl.innerHTML = items.map(i => `
+    <div class="item${selected.has(i.id) ? " sel" : ""}" data-id="${esc(i.id)}">
+      <span class="chk">&#10003;</span>
+      <img src="${esc(i.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">
+      <div class="nm">${esc(cleanName(i.name))}</div>
+    </div>`).join("");
+}
+
+async function load() {
+  if (busy) return;
+  if (!$("#pin").value) return setStatus("Please enter your manager PIN.", true);
+  if (!$("#category").value) return setStatus("Please choose a category.", true);
+  busy = true; loadBtn.disabled = true; selected.clear();
+  setStatus("Loading products…");
+  try {
+    const data = await call(view === "live" ? "listProducts" : "listRemoved");
+    items = data.items || []; setStatus("");
+  } catch (err) { items = []; setStatus(err.message, true); }
+  busy = false; loadBtn.disabled = false; render();
+}
+
+listEl.addEventListener("click", e => {
+  const el = e.target.closest(".item"); if (!el) return;
+  const id = el.dataset.id;
+  selected.has(id) ? selected.delete(id) : selected.add(id);
+  el.classList.toggle("sel"); render();
+});
+
+function setView(v) {
+  view = v; items = []; selected.clear();
+  $("#tabLive").classList.toggle("active", v === "live");
+  $("#tabRemoved").classList.toggle("active", v === "removed");
+  if ($("#pin").value && $("#category").value) load(); else render();
+}
+
+actBtn.addEventListener("click", async () => {
+  if (busy || !selected.size) return;
+  const n = selected.size, removing = view === "live";
+  const msg = removing
+    ? `Remove ${n} product${n === 1 ? "" : "s"} from the catalog?\n\nThey can be restored later from the Removed tab.`
+    : `Restore ${n} product${n === 1 ? "" : "s"} to the catalog?`;
+  if (!confirm(msg)) return;
+  busy = true; render(); setStatus(removing ? "Removing…" : "Restoring…");
+  try {
+    const data = await call(removing ? "removeProducts" : "restoreProducts", { ids: [...selected] });
+    busy = false;
+    await load();
+    setStatus(`✓ ${data.moved} product${data.moved === 1 ? "" : "s"} ${removing ? "removed from" : "restored to"} the catalog.`);
+  } catch (err) { busy = false; setStatus(err.message, true); render(); }
+});
+
+loadBtn.addEventListener("click", load);
+$("#category").addEventListener("change", () => { items = []; selected.clear(); if ($("#pin").value && $("#category").value) load(); else render(); });
+$("#tabLive").addEventListener("click", () => setView("live"));
+$("#tabRemoved").addEventListener("click", () => setView("removed"));
+$("#selAll").addEventListener("click", () => { items.forEach(i => selected.add(i.id)); render(); });
+$("#selNone").addEventListener("click", () => { selected.clear(); render(); });
+$("#pin").addEventListener("keydown", e => { if (e.key === "Enter") load(); });
+
+/* ---------- Upload new product ---------- */
+const upPanel = $("#upPanel"), upFiles = $("#upFiles"), upGo = $("#upGo");
+let upSel = [];
+$("#upToggle").addEventListener("click", () => upPanel.classList.toggle("open"));
+$("#upPick").addEventListener("click", () => upFiles.click());
+upFiles.addEventListener("change", () => {
+  upSel = [...upSel, ...[...upFiles.files].filter(f => f.type.startsWith("image/"))];
+  upFiles.value = ""; renderUp();
+});
+function renderUp() {
+  $("#upCount").textContent = upSel.length ? `${upSel.length} image${upSel.length === 1 ? "" : "s"} chosen` : "No images chosen";
+  const box = $("#upThumbs"); box.innerHTML = "";
+  upSel.forEach((f, i) => {
+    const d = document.createElement("div"); d.className = "th";
+    const img = document.createElement("img"); img.src = URL.createObjectURL(f); img.onload = () => URL.revokeObjectURL(img.src);
+    const x = document.createElement("button"); x.type = "button"; x.textContent = "×";
+    x.addEventListener("click", () => { upSel.splice(i, 1); renderUp(); });
+    d.append(img, x); box.appendChild(d);
+  });
+}
+/* shrink big phone photos to max 1600px JPEG so uploads are fast */
+function shrink(file) {
+  return new Promise(resolve => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      const ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); resolve(c.toDataURL("image/jpeg", .85));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); const r = new FileReader(); r.onload = () => resolve(r.result); r.readAsDataURL(file); };
+    img.src = url;
+  });
+}
+upGo.addEventListener("click", async () => {
+  const name = $("#upName").value.trim(), category = $("#category").value;
+  if (!$("#pin").value) return setStatus("Please enter your manager PIN first.", true);
+  if (!category) return setStatus("Please choose a category first.", true);
+  if (!name) return setStatus("Please enter the product name.", true);
+  if (!upSel.length) return setStatus("Please choose at least one image.", true);
+  upGo.disabled = true;
+  try {
+    setStatus("Checking PIN…");
+    await call("checkPin");
+    for (let i = 0; i < upSel.length; i++) {
+      setStatus(`Uploading ${i + 1} of ${upSel.length}…`);
+      const data = await shrink(upSel[i]);
+      const ext = data.startsWith("data:image/jpeg") ? ".jpg" : ((upSel[i].name.match(/\.[a-zA-Z0-9]+$/) || [".jpg"])[0]);
+      const res = await fetch(API_URL, {
+        method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "uploadProductImage", pin: $("#pin").value, category, productName: name, fileName: name + ext, mimeType: data.slice(5, data.indexOf(";")), data })
+      });
+      const out = await res.json();
+      if (!out.success) throw new Error(out.error || "Upload failed");
+    }
+    const n = upSel.length;
+    upSel = []; $("#upName").value = ""; renderUp();
+    if ($("#pin").value && view === "live") await load();
+    setStatus(`✓ ${n} image${n === 1 ? "" : "s"} uploaded to ${category}.`);
+  } catch (err) { setStatus("Upload failed: " + err.message, true); }
+  upGo.disabled = false;
+});
+
+/* ---------- Upload AR video ---------- */
+const vFile = $("#vFile"), vPrev = $("#vPrev"), vStatus = $("#vStatus"), vGo = $("#vGo");
+let vSel = null;
+const setV = (m, err) => { vStatus.textContent = m || ""; vStatus.className = "status" + (err ? " err" : ""); };
+$("#vDrop").addEventListener("click", e => { if (e.target.tagName !== "VIDEO") vFile.click(); });
+vFile.addEventListener("change", () => {
+  const f = vFile.files[0]; if (!f) return;
+  vSel = f; if (vPrev.src) URL.revokeObjectURL(vPrev.src);
+  vPrev.src = URL.createObjectURL(f); vPrev.style.display = "block"; $("#vHint").style.display = "none";
+  $("#vName").textContent = `${f.name} (${(f.size / 1048576).toFixed(1)} MB)`; setV("");
+});
+function clearV() {
+  vSel = null; vFile.value = ""; vPrev.pause(); vPrev.removeAttribute("src"); vPrev.load();
+  vPrev.style.display = "none"; $("#vHint").style.display = "block"; $("#vName").textContent = "No video chosen"; setV("");
+}
+$("#vClear").addEventListener("click", clearV);
+
+function compressVideo(file, onPct) {
+  return new Promise((resolve, reject) => {
+    const v = document.createElement("video"), url = URL.createObjectURL(file);
+    v.src = url; v.playsInline = true; v.muted = false; v.volume = 1;
+    v.onerror = () => { URL.revokeObjectURL(url); reject(new Error("This video could not be read by the browser.")); };
+    v.onloadedmetadata = () => {
+      let w = v.videoWidth || 640, h = v.videoHeight || 480;
+      if (w > 720) { h = Math.round(h * 720 / w); w = 720; }
+      w -= w % 2; h -= h % 2;
+      const c = document.createElement("canvas"); c.width = w; c.height = h;
+      const ctx = c.getContext("2d");
+      /* picture from the canvas + sound from the video (routed silently, so you do not hear it while compressing) */
+      const stream = c.captureStream(25);
+      let hasAudio = false, ac = null;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        ac = new AC(); ac.resume();
+        const dest = ac.createMediaStreamDestination();
+        ac.createMediaElementSource(v).connect(dest);
+        dest.stream.getAudioTracks().forEach(t => { stream.addTrack(t); hasAudio = true; });
+      } catch (e) { console.warn("Audio capture unavailable:", e); }
+      let mime = hasAudio && MediaRecorder.isTypeSupported("video/webm;codecs=vp8,opus") ? "video/webm;codecs=vp8,opus" : "video/webm;codecs=vp8";
+      if (!MediaRecorder.isTypeSupported(mime)) mime = MediaRecorder.isTypeSupported("video/mp4") ? "video/mp4" : "video/webm";
+      const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 800000, audioBitsPerSecond: 96000 });
+      rec.hasAudio = hasAudio;
+      const chunks = []; let raf;
+      rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      rec.onstop = () => { URL.revokeObjectURL(url); if (ac) ac.close(); const bl = new Blob(chunks, { type: mime }); bl.hasAudio = hasAudio; resolve(bl); };
+      rec.onerror = e => { URL.revokeObjectURL(url); reject(e.error || new Error("Compression failed")); };
+      const draw = () => {
+        if (v.ended) return;
+        ctx.drawImage(v, 0, 0, w, h);
+        if (v.duration) onPct(Math.min(99, Math.round(v.currentTime / v.duration * 100)));
+        raf = requestAnimationFrame(draw);
+      };
+      v.onplay = draw;
+      v.onended = () => { cancelAnimationFrame(raf); rec.stop(); };
+      rec.start(200);
+      v.play().catch(reject);
+    };
+  });
+}
+
+vGo.addEventListener("click", async () => {
+  if (!$("#pin").value) return setV("Please enter your manager PIN first (at the top of the page).", true);
+  if (!vSel) return setV("Please choose an AR video first.", true);
+  const compress = $("#vCompress").checked;
+  if (!compress && vSel.size > 30 * 1048576) return setV("This file is over 30 MB. Please tick the compress option, or use a smaller video.", true);
+  vGo.disabled = true;
+  try {
+    setV("Checking PIN…");
+    await call("checkPin");
+    let blob = vSel, name = vSel.name;
+    if (compress) {
+      setV("Compressing… keep this page open (0%)");
+      blob = await compressVideo(vSel, p => setV(`Compressing… keep this page open (${p}%)`));
+      name = vSel.name.replace(/\.[^/.]+$/, "") + "_low_bandwidth" + (blob.type.includes("mp4") ? ".mp4" : ".webm");
+    }
+    if (blob.size > 35 * 1048576) throw new Error(`The file is ${(blob.size / 1048576).toFixed(0)} MB, which is too large to upload. Please use a shorter video.`);
+    if (compress && blob.hasAudio === false) alert("Your browser could not capture the sound while compressing, so this copy has no sound. Untick 'Compress' to keep the original sound, or try Chrome on a computer.");
+    setV(`Uploading ${(blob.size / 1048576).toFixed(1)} MB…`);
+    const data = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(new Blob([blob], { type: (blob.type || vSel.type || "video/webm").split(";")[0] })); });
+    const resp = await fetch(API_URL, {
+      method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "uploadARVideo", pin: $("#pin").value, fileName: name, mimeType: (blob.type || vSel.type || "video/webm").split(";")[0], data })
+    });
+    const out = await resp.json();
+    if (!out.success) throw new Error(out.error || "Upload failed");
+    setV("✓ AR video uploaded. It will play when customers scan your card.");
+    clearV(); setV("✓ AR video uploaded. It will play when customers scan your card.");
+  } catch (err) { setV("Upload failed: " + (err.message || err), true); }
+  vGo.disabled = false;
+});
+</script>
+</body>
+</html>
